@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Intella Creations website
 
-## Getting Started
+The studio site for Intella Creations: a single page built from the "night studio" design (Create · Grow · Build).
 
-First, run the development server:
+Built with Next.js 16 (App Router) and plain CSS. No UI framework.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Contact form
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Briefs are posted to `src/app/api/brief/route.ts`. Copy `.env.example` to `.env.local` and set `RESEND_API_KEY` to email each brief
+to `BRIEF_TO_EMAIL`. Without a key, briefs are only printed in the server console.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things are
 
-## Learn More
+| What | Where |
+| --- | --- |
+| Clients, portfolio pieces, services, process steps, contact details | `src/lib/data.ts` |
+| Design tokens and all styles | `src/app/globals.css` |
+| Page sections | `src/components/` |
+| Logos, work images, film | `public/assets/` |
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To add a portfolio piece: put `name.webp` and a smaller `name-sm.webp` in `public/assets/work/`, then add a row to `WORK`.
+To add a client: put white and colour `.webp` logos in `public/assets/clients/white|color/`, then add a row to `CLIENTS`.
