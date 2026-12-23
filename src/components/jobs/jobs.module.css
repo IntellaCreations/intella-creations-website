@@ -72,7 +72,7 @@ td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr.e
 /* ---------- additions for the real app ---------- */
 .logo{display:block}
 @media (prefers-color-scheme:dark){.logo{filter:invert(1) hue-rotate(180deg)}}
-.login h1{margin-top:0}.error{color:var(--danger)}.error:empty{display:none}.error:not(:empty){margin-bottom:12px}
+.login h1{margin-top:0}.error{color:var(--danger)}.success{color:light-dark(#1a7f45,#5fd08d);font-weight:600;margin-bottom:12px}.error:empty{display:none}.error:not(:empty){margin-bottom:12px}
 .backlink{margin-top:16px;text-align:center}
 .sub:not(tr){margin-bottom:16px}
 .phead h2{margin:0}

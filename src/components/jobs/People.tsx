@@ -6,7 +6,7 @@ import { c, formData, RolePill, rs } from "./shared";
 
 export function Profile({ app }: { app: App }) {
   const { me, admin, state } = app;
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const jobs = state.jobs.filter((j) => j.assignedTo === me.id);
   const closed = jobs.filter((j) => j.status === "closed");
   return (
@@ -46,18 +46,20 @@ export function Profile({ app }: { app: App }) {
             onSubmit={async (e) => {
               const form = e.currentTarget;
               const { current, next, again } = formData(e);
-              if (next !== again) return setMsg("The two new passwords don't match.");
+              if (next !== again) return setMsg({ ok: false, text: "The two new passwords don't match." });
               const r = await app.call("changePassword", { current, next });
-              setMsg(r.ok ? "Password changed. Other devices have been signed out." : (r.error ?? ""));
-              if (r.ok) form.reset();
+              setMsg(r.ok ? { ok: true, text: "✓ Password changed. Use the new one from now on." } : { ok: false, text: r.error ?? "" });
+              if (!r.ok) return;
+              form.reset();
+              app.toast("Password changed");
             }}
           >
             <h3>Change password</h3>
             <input type="text" name="username" autoComplete="username" defaultValue={me.username} hidden />
-            <label>Current password<input type="password" name="current" autoComplete="current-password" required /></label>
+            <label>Current password (the one you signed in with)<input type="password" name="current" autoComplete="current-password" required /></label>
             <label>New password<input type="password" name="next" autoComplete="new-password" minLength={MIN_PASSWORD} required /></label>
             <label>Repeat new password<input type="password" name="again" autoComplete="new-password" minLength={MIN_PASSWORD} required /></label>
-            <p className={c("muted small")} role="status">{msg || `At least ${MIN_PASSWORD} characters.`}</p>
+            <p className={c(msg ? (msg.ok ? "success" : "error") : "muted small")} role="status">{msg?.text ?? `At least ${MIN_PASSWORD} characters.`}</p>
             <button>Update password</button>
           </form>
         </div>
