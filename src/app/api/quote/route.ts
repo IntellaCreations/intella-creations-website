@@ -1,7 +1,7 @@
 import { clip, esc, sendToStudio } from "@/lib/email";
 import { emailOk, SHOOTS, telOk } from "@/lib/quote";
 
-/* Photography quote requests from /ilens-quote. The page sends its answers as ordered [question, answer] rows,
+/* Email copy of the photography quote requests from /ilens-quote, which reach the studio through WhatsApp. The page sends its answers as ordered [question, answer] rows,
    and the email lists them in the same layout as the summary the customer sees. */
 
 export async function POST(req: Request) {
@@ -12,11 +12,10 @@ export async function POST(req: Request) {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const ref = "IL-" + Date.now().toString(36).slice(-5).toUpperCase();
-
   // honeypot filled in: pretend it worked so the bot moves on
-  if (clip(body.website, 200)) return Response.json({ ok: true, ref, emailed: true });
+  if (clip(body.website, 200)) return Response.json({ ok: true });
 
+  const ref = clip(body.ref, 20);
   const name = clip(body.name, 120);
   const email = clip(body.email, 160);
   const phone = clip(body.phone, 60);
@@ -26,7 +25,7 @@ export async function POST(req: Request) {
     .filter(Array.isArray)
     .map((r) => [clip(r[0], 200), clip(r[1], 4000)])
     .filter(([q, a]) => q && a);
-  if (!name || !emailOk(email) || !telOk(phone) || !shoot || !rows.length) {
+  if (!/^IL-[A-Z0-9]{5}$/.test(ref) || !name || !emailOk(email) || !telOk(phone) || !shoot || !rows.length) {
     return Response.json({ error: "Missing or invalid details" }, { status: 422 });
   }
 
@@ -43,5 +42,5 @@ export async function POST(req: Request) {
       .join("")}</table>`,
   });
   if (result === "failed") return Response.json({ error: "Could not send" }, { status: 502 });
-  return Response.json({ ok: true, ref, emailed: result === "sent" });
+  return Response.json({ ok: true });
 }

@@ -19,8 +19,9 @@ to `BRIEF_TO_EMAIL`. Without a key, briefs are only printed in the server consol
 
 ## iLens photo quote
 
-`/ilens-quote` is a two-step quote form. Requests are posted to `src/app/api/quote/route.ts` and emailed with the same settings as
-the contact form. Shoot types and their questions are in `src/lib/quote.ts`.
+`/ilens-quote` is a two-step quote form. Submitting opens WhatsApp to the studio's number (`CONTACT.whatsapp` in
+`src/lib/data.ts`) with the request already typed; the customer presses send. A copy is also posted to `src/app/api/quote/route.ts`
+and emailed with the same settings as the contact form. Shoot types and their questions are in `src/lib/quote.ts`.
 
 ## Where things are
 

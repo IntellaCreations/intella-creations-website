@@ -12,7 +12,7 @@ import { QuoteIcon, QuoteSprite } from "./QuoteIcons";
 type Answer = string | string[] | Record<string, string>;
 type Answers = Record<string, Answer>;
 type Row = [string, string];
-type Result = { ref: string; emailed: boolean; rows: Row[]; name: string; email: string };
+type Result = { ref: string; rows: Row[]; link: string; name: string };
 
 const isShort = (q: Question) => q.type === "text" || q.type === "number" || q.type === "select";
 const clampQty = (v: string | number) => String(Math.min(99, Math.max(1, Math.trunc(Number(v)) || 1)));
@@ -40,6 +40,12 @@ const asText = (a: Answer) =>
       ? a.join(", ")
       : Object.entries(a).map(([area, n]) => `${area} × ${clampQty(n)}`).join("\n");
 
+/** A chat with the studio, with the whole request already typed in. The customer only has to press send. */
+function whatsappLink(ref: string, rows: Row[]) {
+  const lines = rows.map(([q, a]) => `*${q.slice(q.indexOf(": ") + 1).trim()}*${a.includes("\n") ? "\n" : " "}${a}`);
+  return `${CONTACT.whatsapp}?text=${encodeURIComponent([`*iLens quote request ${ref}*`, "", ...lines].join("\n"))}`;
+}
+
 /** Navigating away keeps this page's state, so a half-filled brief survives. A finished one starts over. */
 export function IlensQuote() {
   const [run, setRun] = useState(0);
@@ -60,7 +66,7 @@ function QuoteFlow({ onFinish }: { onFinish: () => void }) {
   const [shoot, setShoot] = useState<Shoot | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [errors, setErrors] = useState<Set<string>>(new Set());
-  const [status, setStatus] = useState<"idle" | "invalid" | "sending" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "invalid">("idle");
   const [result, setResult] = useState<Result | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -123,9 +129,8 @@ function QuoteFlow({ onFinish }: { onFinish: () => void }) {
     return rows.flatMap(([q, a]): Row[] => (a !== undefined && answered(a) ? [[q, asText(a)]] : []));
   }
 
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
+  function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (status === "sending") return;
     const website = String(new FormData(e.currentTarget).get("website") ?? ""); // honeypot
     const bad = invalidFields();
     setErrors(bad);
@@ -136,25 +141,23 @@ function QuoteFlow({ onFinish }: { onFinish: () => void }) {
       first?.querySelector<HTMLElement>("input,select,textarea")?.focus({ preventScroll: true });
       return;
     }
-    setStatus("sending");
     const rows = collect();
     const name = text("name").trim();
-    const email = text("email").trim();
-    try {
-      const res = await fetch("/api/quote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone: text("phone"), shoot: shoot!.id, rows, website }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      const { ref, emailed } = await res.json();
-      setResult({ ref, emailed, rows, name: name.split(" ")[0], email });
-      setStatus("idle");
-      onFinish();
-      go(3);
-    } catch {
-      setStatus("failed");
-    }
+    const ref = "IL-" + Date.now().toString(36).slice(-5).toUpperCase();
+    const link = whatsappLink(ref, rows);
+    // opened before anything async, or browsers block it as a pop-up; the last page has the same link as a button
+    window.open(link, "_blank", "noopener");
+    // the studio's email copy goes out in the background: WhatsApp is the main route, so a failure here must not stop the customer
+    fetch("/api/quote", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ref, name, email: text("email"), phone: text("phone"), shoot: shoot!.id, rows, website }),
+    }).catch(() => {});
+    setStatus("idle");
+    setResult({ ref, rows, link, name: name.split(" ")[0] });
+    onFinish();
+    go(3);
   }
 
   const field = (id: string) => ({ className: `${s.f}${errors.has(id) ? ` ${s.err}` : ""}`, "data-field": id });
@@ -202,7 +205,7 @@ function QuoteFlow({ onFinish }: { onFinish: () => void }) {
         {q.type === "select" ? (
           <Select {...control(id)} options={q.options!} />
         ) : q.type === "textarea" ? (
-          <textarea {...control(id)} placeholder={q.placeholder} style={{ minHeight: 80 }} />
+          <textarea {...control(id)} placeholder={q.placeholder} maxLength={600} style={{ minHeight: 80 }} />
         ) : (
           <input
             {...control(id)}
@@ -344,6 +347,7 @@ function QuoteFlow({ onFinish }: { onFinish: () => void }) {
                       <label htmlFor="q-more">Anything else we should know? <em>*</em></label>
                       <textarea
                         {...control("more")}
+                        maxLength={1500}
                         placeholder="What is the shoot for, where will the photos be used, any reference images or deadlines..."
                       />
                       <span className={s.msg}>Please add a short description of what you need.</span>
@@ -357,18 +361,12 @@ function QuoteFlow({ onFinish }: { onFinish: () => void }) {
                   {/* honeypot: hidden from people, bots fill it in */}
                   <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr" aria-hidden="true" />
 
-                  {status === "failed" && (
-                    <div className={s["err-sum"]} role="alert">
-                      We could not send your request just now. Please try again, or email us at{" "}
-                      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
-                    </div>
-                  )}
                   <div className={s.actions}>
                     <button className={`${s.btn} ${s["btn-g"]}`} type="button" onClick={() => go(1)}>
                       <QuoteIcon id="i-arr" flip />Back
                     </button>
-                    <button className={`${s.btn} ${s["btn-p"]}`} type="submit" disabled={status === "sending"}>
-                      {status === "sending" ? "Sending…" : "Submit quote request"} <QuoteIcon id="i-arr" className={s.arr} />
+                    <button className={`${s.btn} ${s["btn-p"]}`} type="submit">
+                      Send on WhatsApp <QuoteIcon id="i-arr" className={s.arr} />
                     </button>
                   </div>
                 </div>
@@ -399,18 +397,17 @@ function QuoteFlow({ onFinish }: { onFinish: () => void }) {
         {step === 3 && result && (
           <section className={s.fin}>
             <span className={s["done-badge"]}><QuoteIcon id="i-check" /></span>
-            <h2 ref={headRef} tabIndex={-1}>Thank you, <span>{result.name}</span>.</h2>
-            {result.emailed ? (
-              <p>
-                Your quote request is with the iLens team. We will reply to{" "}
-                <b style={{ color: "var(--paper)" }}>{result.email}</b> within one working day.
-              </p>
-            ) : (
-              <div className={s["preview-note"]}>
-                <b>Preview mode:</b> this request was not emailed, because the site has no email key set yet. Please message us on
-                WhatsApp instead.
-              </div>
-            )}
+            <h2 ref={headRef} tabIndex={-1}>Almost done, <span>{result.name}</span>.</h2>
+            <p>
+              WhatsApp should have opened with your quote request written out. <b style={{ color: "var(--paper)" }}>Press send there</b>{" "}
+              and it reaches the iLens team. We usually reply within one working day.
+            </p>
+            <div className={s["done-actions"]}>
+              <a className={`${s.btn} ${s["btn-p"]}`} href={result.link} target="_blank" rel="noopener">
+                Open WhatsApp again <QuoteIcon id="i-arr" className={s.arr} />
+              </a>
+              <Link className={`${s.btn} ${s["btn-g"]}`} href="/">Back to Intella Creations</Link>
+            </div>
             <span className={s.ref}>Reference {result.ref}</span>
             <dl className={s.recap}>
               {result.rows.map(([q, a]) => (
@@ -420,12 +417,6 @@ function QuoteFlow({ onFinish }: { onFinish: () => void }) {
                 </div>
               ))}
             </dl>
-            <div className={s["done-actions"]}>
-              <Link className={`${s.btn} ${s["btn-p"]}`} href="/">
-                Back to Intella Creations <QuoteIcon id="i-arr" className={s.arr} />
-              </Link>
-              <a className={`${s.btn} ${s["btn-g"]}`} href={CONTACT.whatsapp} target="_blank" rel="noopener">Message us on WhatsApp</a>
-            </div>
           </section>
         )}
       </main>
