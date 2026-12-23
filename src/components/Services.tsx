@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { SOCIALS } from "@/lib/data";
 import { hasFinePointer, prefersReducedMotion } from "@/lib/motion";
 import { Arrow, Icon } from "./Icons";
@@ -129,8 +130,11 @@ export function Services() {
               then handed to our designers and editors, so your photos, posts and ads all look like one brand.
             </p>
             <div className="hero-cta">
-              <a className="btn btn-primary mag" href="#contact" onClick={() => pickService("Photography (iLens)")}>
-                Book an iLens shoot <Arrow />
+              <Link className="btn btn-primary mag" href="/ilens-quote">
+                Get a quote <Arrow />
+              </Link>
+              <a className="btn btn-ghost mag" href="#contact" onClick={() => pickService("Photography (iLens)")}>
+                Ask a question
               </a>
             </div>
             <div className="follow">

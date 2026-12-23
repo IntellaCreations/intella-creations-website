@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CLIENTS, CONTACT, SOCIALS, TICKER, type Client } from "@/lib/data";
 import { Crystal } from "./Crystal";
 import { Arrow, Brand, Icon } from "./Icons";
@@ -142,6 +143,7 @@ export function Footer() {
             <h4>Create</h4>
             <ul>
               <li><a href="#ilens">Photography by iLens</a></li>
+              <li><Link href="/ilens-quote">iLens photo quote</Link></li>
               <li><a href="#services">Videography</a></li>
               <li><a href="#services">Content Creation</a></li>
               <li><a href="#services">AI Content</a></li>

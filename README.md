@@ -17,6 +17,11 @@ npm run build && npm start
 Briefs are posted to `src/app/api/brief/route.ts`. Copy `.env.example` to `.env.local` and set `RESEND_API_KEY` to email each brief
 to `BRIEF_TO_EMAIL`. Without a key, briefs are only printed in the server console.
 
+## iLens photo quote
+
+`/ilens-quote` is a two-step quote form. Requests are posted to `src/app/api/quote/route.ts` and emailed with the same settings as
+the contact form. Shoot types and their questions are in `src/lib/quote.ts`.
+
 ## Where things are
 
 | What | Where |
