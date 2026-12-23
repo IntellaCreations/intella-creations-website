@@ -1,0 +1,14 @@
+{
+  "name": "Intella Jobs",
+  "short_name": "Intella Jobs",
+  "id": "/jobs",
+  "start_url": "/jobs",
+  "scope": "/jobs",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#104888",
+  "icons": [
+    { "src": "/assets/jobs-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/jobs-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

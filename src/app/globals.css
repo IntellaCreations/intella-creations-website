@@ -396,3 +396,7 @@ img{max-width:100%}
 .hdr-in{position:relative}
 .mm{position:static}
 .mega{left:auto;right:max(var(--gutter),env(safe-area-inset-right,0px));translate:none;top:calc(100% - 4px)}
+/* small staff link to the job system, in the footer */
+.ftr-bottom{align-items:center}
+.ftr .team-login{padding:9px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);color:var(--paper);line-height:1}
+.ftr .team-login:hover{box-shadow:inset 0 0 0 1px var(--ice)}

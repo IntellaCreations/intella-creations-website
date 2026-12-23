@@ -1,0 +1,4 @@
+[
+  { "name": "Example Admin", "username": "admin", "email": "admin@example.com", "role": "admin", "designation": "Manager", "password": "change-me-please" },
+  { "name": "Example Employee", "username": "employee", "email": "employee@example.com", "role": "employee", "designation": "Designer", "password": "change-me-please" }
+]

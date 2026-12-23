@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# job system: starting accounts (passwords) and the local database
+/jobs-accounts.local.json
+/.data/

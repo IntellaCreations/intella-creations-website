@@ -173,6 +173,7 @@ export function Footer() {
         <div className="ftr-big" aria-hidden="true">Intella</div>
         <div className="ftr-bottom">
           <span>© <Year fallback={2026} /> Intella Creations. All rights reserved.</span>
+          <Link className="team-login" href="/jobs">Team login</Link>
           <a href="#top">Back to top ↑</a>
         </div>
       </div>

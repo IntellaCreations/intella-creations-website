@@ -23,6 +23,17 @@ to `BRIEF_TO_EMAIL`. Without a key, briefs are only printed in the server consol
 `src/lib/data.ts`) with the request already typed; the customer presses send. A copy is also posted to `src/app/api/quote/route.ts`
 and emailed with the same settings as the contact form. Shoot types and their questions are in `src/lib/quote.ts`.
 
+## Job system
+
+`/jobs` is the team's private job tracker and payroll, linked from "Team login" in the footer. Admins see everything; employees see
+only their own jobs and payslips, which the server enforces (`src/lib/jobs/`).
+
+1. Copy `jobs-accounts.example.json` to `jobs-accounts.local.json` and fill in the first accounts. Git ignores this file: never commit passwords.
+2. Run `npm run jobs:setup`. It creates the tables and accounts, and is safe to run again.
+
+Without `DATABASE_URL` this uses a local database in `.data` (stop `npm run dev` before running the setup). For the live site, put the
+hosted Postgres address in `.env.local`, run the setup once, and set the same `DATABASE_URL` on the hosting.
+
 ## Where things are
 
 | What | Where |
